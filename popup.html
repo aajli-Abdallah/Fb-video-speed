@@ -2,17 +2,50 @@
 <html lang="en">
 <head>
   <meta charset="utf-8" />
-  <title>Facebook Video Speed v3.0</title>
+  <title>Facebook Video Speed v3.1.0</title>
   <style>
     :root {
       --fb-blue: #1877f2;
-      --fb-blue-hover: #166fe5;
-      --bg-color: #ffffff;
-      --card-bg: #f7f8fa;
-      --border-color: #e4e6eb;
-      --text-main: #050505;
+      --fb-blue-bright: #2d88ff;
+      --fb-blue-soft: rgba(24, 119, 242, 0.12);
+      --bg-color: #f4f6f9;
+      --surface: #ffffff;
+      --card-bg: #ffffff;
+      --chip-bg: #f0f2f5;
+      --chip-hover: #e4e6eb;
+      --border-color: rgba(0, 0, 0, 0.08);
+      --text-main: #0f1419;
       --text-muted: #65676b;
-      --accent-green: #2ecc71;
+      --shadow-card: 0 2px 8px rgba(0, 0, 0, 0.04);
+      --switch-off: #ccd0d5;
+    }
+
+    @media (prefers-color-scheme: dark) {
+      :root[data-theme="auto"] {
+        --bg-color: #121418;
+        --surface: #1c1f26;
+        --card-bg: #1c1f26;
+        --chip-bg: #262a33;
+        --chip-hover: #323744;
+        --border-color: rgba(255, 255, 255, 0.09);
+        --text-main: #f0f2f5;
+        --text-muted: #9ca3af;
+        --shadow-card: 0 4px 14px rgba(0, 0, 0, 0.35);
+        --switch-off: #3e4451;
+      }
+    }
+
+    :root[data-theme="dark"] {
+      --bg-color: #121418;
+      --surface: #1c1f26;
+      --card-bg: #1c1f26;
+      --chip-bg: #262a33;
+      --chip-hover: #323744;
+      --border-color: rgba(255, 255, 255, 0.09);
+      --text-main: #f0f2f5;
+      --text-muted: #9ca3af;
+      --shadow-card: 0 4px 14px rgba(0, 0, 0, 0.35);
+      --switch-off: #3e4451;
     }
 
     * {
@@ -20,24 +53,14 @@
     }
 
     body {
-      width: 290px;
-      max-height: 560px;
-      overflow-y: auto;
+      width: 312px;
       font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
-      padding: 14px;
+      padding: 12px;
       margin: 0;
       background: var(--bg-color);
       color: var(--text-main);
       user-select: none;
-    }
-
-    /* Scrollbar */
-    body::-webkit-scrollbar {
-      width: 4px;
-    }
-    body::-webkit-scrollbar-thumb {
-      background: #ccc;
-      border-radius: 4px;
+      transition: background 0.2s ease, color 0.2s ease;
     }
 
     /* Header */
@@ -45,37 +68,64 @@
       display: flex;
       align-items: center;
       justify-content: space-between;
-      margin-bottom: 12px;
+      margin-bottom: 10px;
+      padding: 2px 2px 0;
     }
 
-    .title-group {
+    .brand {
       display: flex;
       align-items: center;
-      gap: 6px;
+      gap: 8px;
     }
 
-    .title-group h1 {
-      font-size: 14px;
+    .brand-icon {
+      width: 26px;
+      height: 26px;
+      border-radius: 7px;
+      object-fit: cover;
+      box-shadow: 0 2px 6px rgba(24, 119, 242, 0.28);
+    }
+
+    .title-stack {
+      display: flex;
+      flex-direction: column;
+      gap: 1px;
+    }
+
+    .title-row {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+    }
+
+    .title-row h1 {
+      font-size: 13.5px;
       font-weight: 700;
       margin: 0;
-      color: var(--text-main);
+      letter-spacing: -0.2px;
     }
 
     .version-tag {
-      font-size: 10px;
+      font-size: 9.5px;
       font-weight: 700;
-      color: var(--fb-blue);
-      background: rgba(24, 119, 242, 0.1);
-      padding: 2px 5px;
-      border-radius: 4px;
+      color: var(--fb-blue-bright);
+      background: var(--fb-blue-soft);
+      padding: 1.5px 5px;
+      border-radius: 999px;
     }
 
-    /* Switch toggle */
+    .subtitle {
+      font-size: 10px;
+      color: var(--text-muted);
+    }
+
+    /* Master Switch */
     .switch {
       position: relative;
       display: inline-block;
       width: 38px;
       height: 22px;
+      flex-shrink: 0;
     }
 
     .switch input {
@@ -87,10 +137,10 @@
     .slider {
       position: absolute;
       cursor: pointer;
-      top: 0; left: 0; right: 0; bottom: 0;
-      background-color: #ccc;
-      transition: .25s;
-      border-radius: 22px;
+      inset: 0;
+      background-color: var(--switch-off);
+      transition: 0.22s;
+      border-radius: 999px;
     }
 
     .slider:before {
@@ -100,30 +150,83 @@
       width: 16px;
       left: 3px;
       bottom: 3px;
-      background-color: white;
-      transition: .25s;
+      background-color: #fff;
+      transition: 0.22s;
       border-radius: 50%;
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.2);
     }
 
     input:checked + .slider {
-      background-color: var(--fb-blue);
+      background: linear-gradient(135deg, var(--fb-blue-bright), var(--fb-blue));
     }
 
     input:checked + .slider:before {
       transform: translateX(16px);
     }
 
+    /* Tabs */
+    .tabs {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 4px;
+      background: var(--chip-bg);
+      padding: 3px;
+      border-radius: 10px;
+      margin-bottom: 10px;
+      border: 1px solid var(--border-color);
+    }
+
+    .tab-btn {
+      border: none;
+      background: transparent;
+      color: var(--text-muted);
+      font-size: 11.5px;
+      font-weight: 600;
+      padding: 6px 0;
+      border-radius: 7px;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .tab-btn:hover {
+      color: var(--text-main);
+    }
+
+    .tab-btn.active {
+      background: var(--surface);
+      color: var(--fb-blue-bright);
+      box-shadow: 0 1px 4px rgba(0, 0, 0, 0.08);
+    }
+
+    .main-content.disabled {
+      opacity: 0.5;
+      pointer-events: none;
+    }
+
+    .tab-panel {
+      display: none;
+    }
+
+    .tab-panel.active {
+      display: block;
+    }
+
     /* Cards */
     .card {
       background: var(--card-bg);
       border: 1px solid var(--border-color);
-      border-radius: 10px;
-      padding: 10px;
-      margin-bottom: 12px;
+      border-radius: 12px;
+      padding: 11px;
+      margin-bottom: 9px;
+      box-shadow: var(--shadow-card);
+    }
+
+    .card:last-child {
+      margin-bottom: 0;
     }
 
     .card-title {
-      font-size: 11px;
+      font-size: 10.5px;
       font-weight: 700;
       text-transform: uppercase;
       letter-spacing: 0.5px;
@@ -134,24 +237,41 @@
       justify-content: space-between;
     }
 
-    .speed-value-wrap {
+    .speed-hero {
       display: flex;
-      align-items: baseline;
-      justify-content: center;
-      gap: 2px;
-      margin-bottom: 4px;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 6px;
     }
 
     .speed-value {
       font-size: 26px;
       font-weight: 800;
-      color: var(--fb-blue);
+      letter-spacing: -0.5px;
+      color: var(--fb-blue-bright);
+      font-variant-numeric: tabular-nums;
       line-height: 1;
+    }
+
+    .reset-chip {
+      border: 1px solid var(--border-color);
+      background: var(--chip-bg);
+      color: var(--text-main);
+      font-size: 10.5px;
+      font-weight: 600;
+      padding: 4px 9px;
+      border-radius: 999px;
+      cursor: pointer;
+      transition: background 0.15s ease;
+    }
+
+    .reset-chip:hover {
+      background: var(--chip-hover);
     }
 
     .range-slider {
       width: 100%;
-      margin: 6px 0 2px;
+      margin: 4px 0 2px;
       accent-color: var(--fb-blue);
       cursor: pointer;
     }
@@ -167,17 +287,17 @@
     /* Presets Grid */
     .presets-grid {
       display: grid;
-      grid-template-columns: repeat(4, 1fr);
-      gap: 5px;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 6px;
       margin-bottom: 8px;
     }
 
     .preset-btn {
-      background: #ffffff;
-      border: 1px solid var(--border-color);
-      border-radius: 6px;
-      padding: 6px 0;
-      font-size: 11.5px;
+      background: var(--chip-bg);
+      border: 1px solid transparent;
+      border-radius: 8px;
+      padding: 7px 0;
+      font-size: 12px;
       font-weight: 600;
       cursor: pointer;
       color: var(--text-main);
@@ -185,13 +305,13 @@
     }
 
     .preset-btn:hover {
-      background: #e4e6eb;
+      background: var(--chip-hover);
     }
 
     .preset-btn.active {
-      background: var(--fb-blue);
-      border-color: var(--fb-blue);
+      background: linear-gradient(135deg, var(--fb-blue-bright), var(--fb-blue));
       color: #fff;
+      box-shadow: 0 2px 8px rgba(24, 119, 242, 0.35);
     }
 
     /* Custom Presets Editor */
@@ -204,57 +324,75 @@
     .presets-input {
       flex: 1;
       border: 1px solid var(--border-color);
-      border-radius: 6px;
-      padding: 5px 8px;
+      border-radius: 8px;
+      padding: 6px 8px;
       font-size: 11px;
-      background: #fff;
+      background: var(--bg-color);
       color: var(--text-main);
       outline: none;
     }
 
     .presets-input:focus {
-      border-color: var(--fb-blue);
+      border-color: var(--fb-blue-bright);
     }
 
     .presets-save-btn {
       background: var(--fb-blue);
       color: #fff;
       border: none;
-      border-radius: 6px;
-      padding: 0 10px;
+      border-radius: 8px;
+      padding: 0 11px;
       font-size: 11px;
       font-weight: 600;
       cursor: pointer;
+      transition: opacity 0.15s ease;
     }
 
-    /* Audio Boost Card */
+    .presets-save-btn:hover {
+      opacity: 0.9;
+    }
+
+    /* Audio Boost */
     .audio-val {
-      font-size: 12px;
+      font-size: 11.5px;
       font-weight: 700;
-      color: var(--fb-blue);
+      color: var(--fb-blue-bright);
+      font-variant-numeric: tabular-nums;
     }
 
-    /* Settings section */
+    /* Settings rows */
     .settings-list {
       display: flex;
       flex-direction: column;
-      gap: 8px;
-      margin-bottom: 12px;
+      gap: 9px;
     }
 
     .setting-item {
       display: flex;
       align-items: center;
       justify-content: space-between;
+      gap: 10px;
       font-size: 12px;
       font-weight: 500;
     }
 
+    .setting-desc {
+      display: flex;
+      flex-direction: column;
+      gap: 1px;
+    }
+
+    .setting-sub {
+      font-size: 10px;
+      color: var(--text-muted);
+      font-weight: 400;
+    }
+
     .setting-select {
-      background: var(--card-bg);
+      background: var(--chip-bg);
       border: 1px solid var(--border-color);
-      border-radius: 6px;
-      padding: 4px 6px;
+      border-radius: 8px;
+      padding: 5px 8px;
       font-size: 11px;
       font-weight: 600;
       color: var(--text-main);
@@ -263,7 +401,7 @@
     }
 
     .setting-select:focus {
-      border-color: var(--fb-blue);
+      border-color: var(--fb-blue-bright);
     }
 
     /* Mini switch */
@@ -272,6 +410,7 @@
       display: inline-block;
       width: 32px;
       height: 18px;
+      flex-shrink: 0;
     }
 
     .mini-switch input {
@@ -283,10 +422,10 @@
     .mini-slider {
       position: absolute;
       cursor: pointer;
-      top: 0; left: 0; right: 0; bottom: 0;
-      background-color: #ccc;
-      transition: .25s;
-      border-radius: 18px;
+      inset: 0;
+      background-color: var(--switch-off);
+      transition: 0.22s;
+      border-radius: 999px;
     }
 
     .mini-slider:before {
@@ -297,12 +436,12 @@
       left: 3px;
       bottom: 3px;
       background-color: white;
-      transition: .25s;
+      transition: 0.22s;
       border-radius: 50%;
     }
 
     input:checked + .mini-slider {
-      background-color: var(--fb-blue);
+      background: linear-gradient(135deg, var(--fb-blue-bright), var(--fb-blue));
     }
 
     input:checked + .mini-slider:before {
@@ -310,126 +449,174 @@
     }
 
     .hint {
-      margin-top: 8px;
+      margin-top: 9px;
       font-size: 10px;
       color: var(--text-muted);
       text-align: center;
-      line-height: 1.3;
     }
   </style>
 </head>
 <body>
   <div class="header">
-    <div class="title-group">
-      <h1>Video Power Suite</h1>
-      <span class="version-tag">v3.0.3</span>
+    <div class="brand">
+      <img class="brand-icon" src="icons/icon48.png" alt="Logo" />
+      <div class="title-stack">
+        <div class="title-row">
+          <h1>FB Video Suite</h1>
+          <span class="version-tag">v3.1.0</span>
+        </div>
+        <span class="subtitle" id="statusSubtitle">Active on Facebook</span>
+      </div>
     </div>
-    <label class="switch" title="Toggle extension">
+    <label class="switch" title="Enable / disable extension">
       <input type="checkbox" id="masterToggle" checked>
       <span class="slider"></span>
     </label>
   </div>
 
-  <!-- Speed Controller Card -->
-  <div class="card">
-    <div class="card-title">
-      <span>Playback Speed</span>
-      <span class="speed-value" id="currentSpeedLabel" style="font-size: 16px;">1.00x</span>
+  <div class="main-content" id="mainContent">
+    <div class="tabs">
+      <button class="tab-btn active" data-tab="speed">Speed</button>
+      <button class="tab-btn" data-tab="tools">Tools</button>
+      <button class="tab-btn" data-tab="style">Style</button>
     </div>
-    <input type="range" class="range-slider" id="speedSlider" min="0.25" max="4.0" step="0.05" value="1">
-    <div class="slider-labels">
-      <span>0.25x</span>
-      <span>1x</span>
-      <span>2x</span>
-      <span>3x</span>
-      <span>4x</span>
+
+    <!-- Speed Tab -->
+    <div class="tab-panel active" id="tab-speed">
+      <div class="card">
+        <div class="card-title">
+          <span>Playback Speed</span>
+        </div>
+        <div class="speed-hero">
+          <span class="speed-value" id="currentSpeedLabel">1.00x</span>
+          <button class="reset-chip" id="resetSpeedBtn" type="button">Reset 1x</button>
+        </div>
+        <input type="range" class="range-slider" id="speedSlider" min="0.25" max="4.0" step="0.05" value="1">
+        <div class="slider-labels">
+          <span>0.25x</span>
+          <span>1x</span>
+          <span>2x</span>
+          <span>3x</span>
+          <span>4x</span>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-title">Quick Presets</div>
+        <div class="presets-grid" id="presetsContainer"></div>
+        <div class="presets-editor-wrap">
+          <input type="text" class="presets-input" id="presetsInput" placeholder="0.75, 1, 1.25, 1.5, 1.75, 2" title="Comma-separated speeds">
+          <button class="presets-save-btn" id="savePresetsBtn" type="button">Save</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Tools Tab -->
+    <div class="tab-panel" id="tab-tools">
+      <div class="card">
+        <div class="card-title">
+          <span>Audio Volume Booster</span>
+          <span class="audio-val" id="audioBoostLabel">100% (Normal)</span>
+        </div>
+        <input type="range" class="range-slider" id="audioBoostSlider" min="100" max="300" step="25" value="100">
+        <div class="slider-labels">
+          <span>100%</span>
+          <span>150%</span>
+          <span>200%</span>
+          <span>300%</span>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-title">Smart &amp; On-Video Tools</div>
+        <div class="settings-list">
+          <div class="setting-item">
+            <div class="setting-desc">
+              <span>Auto-PiP on Scroll</span>
+              <span class="setting-sub">Pop out playing video when scrolled away</span>
+            </div>
+            <label class="mini-switch">
+              <input type="checkbox" id="autoPipToggle">
+              <span class="mini-slider"></span>
+            </label>
+          </div>
+          <div class="setting-item">
+            <div class="setting-desc">
+              <span>Adjusted Time Left</span>
+              <span class="setting-sub">Show remaining time at current speed</span>
+            </div>
+            <label class="mini-switch">
+              <input type="checkbox" id="remainingTimeToggle" checked>
+              <span class="mini-slider"></span>
+            </label>
+          </div>
+          <div class="setting-item">
+            <span>Seek Buttons (±5s)</span>
+            <label class="mini-switch">
+              <input type="checkbox" id="seekButtonsToggle" checked>
+              <span class="mini-slider"></span>
+            </label>
+          </div>
+          <div class="setting-item">
+            <span>Picture-in-Picture (PiP)</span>
+            <label class="mini-switch">
+              <input type="checkbox" id="pipButtonToggle" checked>
+              <span class="mini-slider"></span>
+            </label>
+          </div>
+          <div class="setting-item">
+            <span>Frame Screenshot Button</span>
+            <label class="mini-switch">
+              <input type="checkbox" id="screenshotButtonToggle" checked>
+              <span class="mini-slider"></span>
+            </label>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Style Tab -->
+    <div class="tab-panel" id="tab-style">
+      <div class="card">
+        <div class="card-title">Appearance &amp; Behavior</div>
+        <div class="settings-list">
+          <div class="setting-item">
+            <span>Popup Theme</span>
+            <select class="setting-select" id="themeSelect">
+              <option value="auto">Auto (System)</option>
+              <option value="light">Light</option>
+              <option value="dark">Dark</option>
+            </select>
+          </div>
+          <div class="setting-item">
+            <span>Overlay Style</span>
+            <select class="setting-select" id="uiModeSelect">
+              <option value="compact">Compact Pill</option>
+              <option value="expanded">Full Bar</option>
+            </select>
+          </div>
+          <div class="setting-item">
+            <span>Auto-hide when idle</span>
+            <label class="mini-switch">
+              <input type="checkbox" id="autoHideToggle" checked>
+              <span class="mini-slider"></span>
+            </label>
+          </div>
+          <div class="setting-item">
+            <span>Overlay Position</span>
+            <select class="setting-select" id="positionSelect">
+              <option value="top-right">Top Right</option>
+              <option value="top-left">Top Left</option>
+              <option value="bottom-right">Bottom Right</option>
+              <option value="bottom-left">Bottom Left</option>
+            </select>
+          </div>
+        </div>
+      </div>
     </div>
   </div>
 
-  <!-- Presets Card -->
-  <div class="card">
-    <div class="card-title">Quick Presets</div>
-    <div class="presets-grid" id="presetsContainer"></div>
-    <div class="presets-editor-wrap">
-      <input type="text" class="presets-input" id="presetsInput" placeholder="e.g. 0.75, 1, 1.25, 1.5, 2" title="Comma-separated speeds">
-      <button class="presets-save-btn" id="savePresetsBtn">Save</button>
-    </div>
-  </div>
-
-  <!-- Audio Booster Card -->
-  <div class="card">
-    <div class="card-title">
-      <span>🔊 Audio Volume Booster</span>
-      <span class="audio-val" id="audioBoostLabel">100% (Normal)</span>
-    </div>
-    <input type="range" class="range-slider" id="audioBoostSlider" min="100" max="300" step="25" value="100">
-    <div class="slider-labels">
-      <span>100%</span>
-      <span>150%</span>
-      <span>200%</span>
-      <span>300%</span>
-    </div>
-  </div>
-
-  <!-- Tools Visibility -->
-  <div class="card">
-    <div class="card-title">On-Video Tools</div>
-    <div class="settings-list" style="margin-bottom: 0;">
-      <div class="setting-item">
-        <span>Seek Buttons (±5s)</span>
-        <label class="mini-switch" title="Show ±5s jump buttons">
-          <input type="checkbox" id="seekButtonsToggle" checked>
-          <span class="mini-slider"></span>
-        </label>
-      </div>
-      <div class="setting-item">
-        <span>Picture-in-Picture (PiP)</span>
-        <label class="mini-switch" title="Show PiP button">
-          <input type="checkbox" id="pipButtonToggle" checked>
-          <span class="mini-slider"></span>
-        </label>
-      </div>
-      <div class="setting-item">
-        <span>Frame Screenshot Button</span>
-        <label class="mini-switch" title="Show camera snapshot button">
-          <input type="checkbox" id="screenshotButtonToggle" checked>
-          <span class="mini-slider"></span>
-        </label>
-      </div>
-    </div>
-  </div>
-
-  <!-- Preferences Card -->
-  <div class="card">
-    <div class="card-title">Display Settings</div>
-    <div class="settings-list" style="margin-bottom: 0;">
-      <div class="setting-item">
-        <span>Overlay Style</span>
-        <select class="setting-select" id="uiModeSelect">
-          <option value="compact">Compact Pill</option>
-          <option value="expanded">Full Bar</option>
-        </select>
-      </div>
-      <div class="setting-item">
-        <span>Auto-hide when idle</span>
-        <label class="mini-switch" title="Fade out controls after 2s of inactivity">
-          <input type="checkbox" id="autoHideToggle" checked>
-          <span class="mini-slider"></span>
-        </label>
-      </div>
-      <div class="setting-item">
-        <span>Overlay Position</span>
-        <select class="setting-select" id="positionSelect">
-          <option value="top-right">Top Right</option>
-          <option value="top-left">Top Left</option>
-          <option value="bottom-right">Bottom Right</option>
-          <option value="bottom-left">Bottom Left</option>
-        </select>
-      </div>
-    </div>
-  </div>
-
-  <div class="hint">Adjustments instantly sync across all open Facebook tabs.</div>
+  <div class="hint">Changes sync automatically to all open Facebook tabs.</div>
 
   <script src="popup.js"></script>
 </body>

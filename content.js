@@ -12,7 +12,9 @@
     audioBoost: 100, // 100 to 300 (%)
     showSeekButtons: true,
     showPipButton: true,
-    showScreenshotButton: true
+    showScreenshotButton: true,
+    showRemainingTime: true,
+    autoPipOnScroll: false
   };
 
   let settings = { ...DEFAULT_SETTINGS };
@@ -73,6 +75,39 @@
     return s === 1 ? "1x" : `${parseFloat(s.toFixed(2))}x`;
   }
 
+  function formatTimeRemaining(video, speed) {
+    if (!video || !isFinite(video.duration) || isNaN(video.duration) || video.duration <= 0) {
+      return "";
+    }
+    const rawRemaining = Math.max(0, video.duration - (video.currentTime || 0));
+    const adjusted = Math.round(rawRemaining / (speed || 1));
+    const hours = Math.floor(adjusted / 3600);
+    const mins = Math.floor((adjusted % 3600) / 60);
+    const secs = adjusted % 60;
+    const secStr = secs < 10 ? `0${secs}` : `${secs}`;
+    if (hours > 0) {
+      const minStr = mins < 10 ? `0${mins}` : `${mins}`;
+      return `${hours}:${minStr}:${secStr}`;
+    }
+    return `${mins}:${secStr}`;
+  }
+
+  function updateRemainingTime(video, entry) {
+    if (!entry) return;
+    const timeStr = settings.showRemainingTime
+      ? formatTimeRemaining(video, entry.currentSpeed || settings.preferredSpeed)
+      : "";
+
+    if (entry.pillTime) {
+      entry.pillTime.textContent = timeStr;
+      entry.pillTime.style.display = timeStr ? "inline" : "none";
+    }
+    if (entry.trayTime) {
+      entry.trayTime.textContent = timeStr ? `⏱ ${timeStr}` : "";
+      entry.trayTime.style.display = timeStr ? "inline-flex" : "none";
+    }
+  }
+
   // Every Facebook player (feed, expanded view, watch, and reels) uses this
   // one value. Facebook replaces video elements as a post/reel is opened, so
   // keeping a speed on an individual element makes the UI drift out of sync.
@@ -109,6 +144,8 @@
     entry.presetButtons.forEach((btn, s) => {
       btn.classList.toggle("fb-speed-active", Math.abs(s - clamped) < 0.01);
     });
+
+    updateRemainingTime(video, entry);
   }
 
   function applyAudioBoost(video, boostPercent) {
@@ -262,9 +299,11 @@
     pillBadge.innerHTML = `
       <svg viewBox="0 0 24 24"><path d="M13 2L3 14h8l-2 8 10-12h-8l2-8z"/></svg>
       <span class="fb-speed-pill-text">${formatLabel(targetSpeed)}</span>
+      <span class="fb-speed-pill-time" style="display:none"></span>
     `;
     panel.appendChild(pillBadge);
     const pillText = pillBadge.querySelector(".fb-speed-pill-text");
+    const pillTime = pillBadge.querySelector(".fb-speed-pill-time");
 
     pillBadge.addEventListener("click", (e) => {
       e.preventDefault();
@@ -413,6 +452,13 @@
 
     controlsTray.appendChild(toolsTray);
 
+    // Adjusted Remaining Time badge in tray
+    const trayTime = document.createElement("span");
+    trayTime.className = "fb-speed-time-badge";
+    trayTime.title = "Remaining video time at current speed";
+    trayTime.style.display = "none";
+    controlsTray.appendChild(trayTime);
+
     document.body.appendChild(overlay);
 
     const entry = {
@@ -420,6 +466,8 @@
       panel,
       pillBadge,
       pillText,
+      pillTime,
+      trayTime,
       controlsTray,
       presetsContainer,
       presetButtons: new Map(),
@@ -430,6 +478,7 @@
       audioLabel: audioBtn.querySelector(".fb-audio-label"),
       currentSpeed: targetSpeed,
       inView: false,
+      autoPipActive: false,
       isHovered: false,
       hideTimeout: null,
       collapseTimeout: null,
@@ -503,10 +552,41 @@
   const intersectionObserver = new IntersectionObserver(
     (entries) => {
       entries.forEach((change) => {
-        const entry = tracked.get(change.target);
-        if (entry) {
-          entry.inView = change.isIntersecting;
-          positionOverlay(change.target, entry);
+        const video = change.target;
+        const entry = tracked.get(video);
+        if (!entry) return;
+
+        const wasInView = entry.inView;
+        entry.inView = change.isIntersecting;
+        positionOverlay(video, entry);
+
+        if (!settings.enabled || !settings.autoPipOnScroll || !document.pictureInPictureEnabled) {
+          return;
+        }
+
+        // Scrolled out of view while actively playing -> enter PiP
+        if (
+          wasInView &&
+          !entry.inView &&
+          !video.paused &&
+          !video.ended &&
+          video.readyState >= 2 &&
+          !document.pictureInPictureElement
+        ) {
+          video
+            .requestPictureInPicture()
+            .then(() => {
+              entry.autoPipActive = true;
+            })
+            .catch(() => {});
+        } else if (
+          !wasInView &&
+          entry.inView &&
+          entry.autoPipActive &&
+          document.pictureInPictureElement === video
+        ) {
+          entry.autoPipActive = false;
+          document.exitPictureInPicture().catch(() => {});
         }
       });
     },
@@ -574,6 +654,17 @@
         const currentTarget = getTargetSpeedForVideo();
         applySpeed(video, entry, currentTarget);
       }
+      updateRemainingTime(video, entry);
+    });
+
+    video.addEventListener("durationchange", () => updateRemainingTime(video, entry));
+    video.addEventListener("timeupdate", () => {
+      if (entry.inView && settings.showRemainingTime) {
+        updateRemainingTime(video, entry);
+      }
+    });
+    video.addEventListener("leavepictureinpicture", () => {
+      entry.autoPipActive = false;
     });
 
     if (settings.enabled) {
@@ -639,6 +730,7 @@
         applySpeed(video, entry, target);
         applyAudioBoost(video, settings.audioBoost);
       }
+      updateRemainingTime(video, entry);
       positionOverlay(video, entry);
     });
   }

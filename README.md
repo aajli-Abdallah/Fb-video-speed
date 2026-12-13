@@ -1,66 +1,118 @@
-# Facebook Video Speed Controller v3.0.3
+# Facebook Video Speed Controller
 
-A modern, high-performance Chrome extension that turns Facebook video playback into a power suite: speed controls (0.25x – 4.0x), audio booster up to 300%, floating Picture-in-Picture, high-resolution frame screenshot capture, quick seek jumps, and smart format profiles for Feed, Watch, Reels, and Fullscreen.
+<p align="center">
+  <strong>Manifest V3 Chrome & Edge extension turning Facebook video playback into a power suite: 0.25x–4.0x speed, Auto-PiP, 300% audio boost, and frame capture.</strong>
+</p>
 
----
-
-## What's New in v3.0.3
-
-- ⏱️ **Pill Expansion Grace Period**: When hovering over the compact pill to expand controls, the tray now stays open for a 1-second timespan after the cursor leaves before collapsing back to the pill.
-- 🐛 **Unified Player Speed**: Feed, expanded, Watch, and Reel video elements read the same saved speed instead of retaining temporary per-player values.
-- ⚡ **Immediate Global Updates**: Changing speed from any on-video control instantly updates all currently tracked Facebook players and persists for newly rendered ones.
-
----
-
-## Core Features (v3.0.0+)
-
-- 🔊 **Audio Volume Booster (Up to 300%)**: Amplify low-volume speech and quiet phone recordings using Web Audio API (`GainNode`). Cycle or slide through 100%, 150%, 200%, and 300%.
-- 📺 **Native Picture-in-Picture (PiP)**: Pop out any Facebook video with a single click on the overlay to keep watching while multitasking across browser tabs.
-- 📷 **High-Resolution Frame Screenshot**: Dedicated camera button captures and saves the exact video frame at native video resolution as a PNG.
-- ⏩ **Quick Seek Jumpers (±5s)**: Effortlessly skip forward or rewind 5 seconds without fiddling with Facebook's tiny progress bar.
-- 🎯 **Centralized Playback Speed**: One selected speed is applied consistently to Feed, Watch, expanded videos, and Reels.
-- 🎛️ **Custom Presets Editor**: Customize and save your own list of preset speeds directly from the popup dashboard.
-- ⚡ **Expanded Speed Range & Stepping**: Control playback from **0.25x to 4.0x** with granular `−0.1x` / `+0.1x` stepper buttons.
-- 💊 **Compact Pill UI Mode**: Clean floating pill (`⚡ 1.5x`) that expands into full controls on hover or click, preserving full screen real estate.
-- 👻 **Smart Auto-Hide**: Fades out overlay controls after 2 seconds of mouse inactivity so video content, subtitles, and captions are never obstructed.
-- 🚀 **Observer Engine**: Powered by `IntersectionObserver`, `ResizeObserver`, and `requestAnimationFrame` debouncing for zero lag and minimal battery consumption.
+<p align="center">
+  <a href="https://github.com/aajli-Abdallah/Fb-video-speed/releases/tag/v3.1.0"><img src="https://img.shields.io/badge/Release-v3.1.0-indigo.svg" alt="Version 3.1.0" /></a>
+  <img src="https://img.shields.io/badge/Platform-Chrome%20%7C%20Edge%20%7C%20Brave%20(MV3)-blue.svg" alt="Manifest V3" />
+  <img src="https://img.shields.io/badge/UI-Glassmorphic%20Overlay%20%7C%20Tabbed%20Popup-blueviolet.svg" alt="Tabbed Popup UI" />
+  <img src="https://img.shields.io/badge/Privacy-100%25%20Local%20%7C%20Storage%20Only-success.svg" alt="100% Local" />
+  <img src="https://img.shields.io/badge/License-Copyright%20%C2%A9%202026-amber.svg" alt="Copyright AAJLI Abdallah" />
+</p>
 
 ---
 
-## Installation (Unpacked)
-
-1. Open Google Chrome and navigate to `chrome://extensions`.
-2. Toggle on **Developer mode** in the top right corner.
-3. Click **Load unpacked** (or click the **Reload** button if already installed).
-4. Select this repository folder:
-   `C:\Users\aajli\OneDrive\Desktop\some project with AI\Fb-video-speed`
-5. Visit [facebook.com](https://www.facebook.com) to enjoy the power suite!
+**Facebook Video Speed Controller** is a lightweight, zero-tracking Manifest V3 browser extension for Facebook Feed, Watch, expanded videos, and Reels. It injects a responsive glassmorphic playback bar directly onto videos, giving you granular speed control (`0.25x`–`4.0x`), adjusted remaining time, Auto-PiP on scroll, Web Audio volume amplification up to `300%`, ±5s seek jumpers, and native-resolution PNG frame screenshots.
 
 ---
 
-## Features & Controls
-
-### On-Video Overlay
-- **Pill Mode**: Shows the current speed badge (`⚡ 1.5x`). Hover or tap to expand the control tray.
-- **Fine Adjustment**: Click `−` or `+` to change speed by `0.1x`.
-- **Presets**: Instant jump to any of your configured speed presets.
-- **Seek Buttons**: Instant `−5s` rewind and `+5s` forward.
-- **PiP Button**: Click `📺` to enter floating Picture-in-Picture mode.
-- **Screenshot Button**: Click `📷` to download a crystal-clear frame capture.
-- **Audio Boost Button**: Click `🔊` to cycle volume amplification (100% → 150% → 200% → 300%).
-- **Auto-Hide**: Fades out smoothly when idle; wakes up on mouse movement.
-
-### Popup Dashboard (Extension Icon)
-- **Master Toggle**: Enable or disable the extension with one click without uninstalling.
-- **Speed Slider & Display**: Smooth slider from `0.25x` to `4.0x` with 0.05x granularity.
-- **Custom Presets Manager**: Edit and save custom speed presets (e.g. `0.75, 1, 1.25, 1.5, 2, 2.5`).
-- **Audio Boost Slider**: Amplify volume between 100% and 300%.
-- **Centralized Speed**: Choose a speed once; it follows you between Feed, Watch, expanded videos, and Reels.
-- **Tool Visibility**: Toggle Seek buttons, PiP button, and Screenshot button on/off.
-- **Overlay Style & Position**: Choose between Compact Pill or Full Bar, toggle auto-hide, and dock to Top-Right, Top-Left, Bottom-Right, or Bottom-Left.
+## 📖 Table of Contents
+- [Highlights & Principles](#-highlights--principles)
+- [Key Features](#-key-features)
+  - [Playback Speed & Adjusted Remaining Time](#-playback-speed--adjusted-remaining-time)
+  - [Auto-PiP on Scroll & Native PiP](#-auto-pip-on-scroll--native-pip)
+  - [Audio Booster & Frame Capture](#-audio-booster--frame-capture)
+  - [Tabbed Popup Dashboard](#-tabbed-popup-dashboard)
+- [Design & User Experience](#-design--user-experience)
+- [Privacy & Offline First](#-privacy--offline-first)
+- [Technical Architecture](#-technical-architecture)
+- [Documentation & Blueprint](#-documentation--blueprint)
+- [Changelog & Releases](#-changelog--releases)
+- [Roadmap](#-roadmap)
+- [Author](#-author)
 
 ---
 
-## Privacy & Permissions
-- **No analytics or data collection**: Operates 100% locally in your browser.
-- **Permissions**: Only `storage` is requested to save your preferences.
+## 💡 Highlights & Principles
+
+- **100% Local & Zero Telemetry:** Requests only `storage` permission to save preferences locally. No analytics, no external requests, and no tracking.
+- **Observer-Driven Performance:** Uses `IntersectionObserver`, `ResizeObserver`, and `requestAnimationFrame` debouncing for zero lag and minimal battery impact.
+- **Centralized Speed State:** One selected speed follows you seamlessly across Feed, Watch, expanded videos, and Reels.
+
+---
+
+## 🎯 Key Features
+
+### ⚡ Playback Speed & Adjusted Remaining Time
+- **Expanded Range & Stepping:** Control playback from `0.25x` to `4.0x` with granular `−0.1x` / `+0.1x` stepper buttons and customizable presets.
+- **Adjusted Remaining Time:** Displays real remaining duration at your current playback speed (e.g., a `10:00` video at `2x` shows `5:00`) in both the compact pill and expanded tray.
+- **Quick Seek Jumpers (±5s):** Rewind or skip forward 5 seconds with one click.
+
+### 📺 Auto-PiP on Scroll & Native PiP
+- **Auto-PiP on Scroll:** Optional toggle that pops a playing video into floating Picture-in-Picture when scrolled out of view and returns it when you scroll back.
+- **One-Click PiP:** Dedicated overlay button for instant native Picture-in-Picture across tabs.
+
+### 🔊 Audio Booster & Frame Capture
+- **Audio Volume Booster (Up to 300%):** Amplifies quiet speech using the Web Audio API (`GainNode`) with quick cycling (`100%`, `150%`, `200%`, `300%`).
+- **High-Resolution Frame Screenshot:** Captures and downloads the exact video frame at native resolution as a PNG.
+
+### 🎛️ Tabbed Popup Dashboard
+- **Speed / Tools / Style Tabs:** Master enable/disable toggle, `0.25x`–`4.0x` slider (`0.05x` steps), custom preset editor, audio boost slider, tool visibility toggles, and corner docking (Top-Right, Top-Left, Bottom-Right, Bottom-Left).
+
+---
+
+## 🎨 Design & User Experience
+
+- **Compact Pill & Grace Period:** Shows a clean floating pill (`⚡ 1.5x`) that expands on hover/click and waits 1 second after cursor exit before collapsing.
+- **Smart Auto-Hide & Themes:** Fades out after 2 seconds of inactivity to keep subtitles clear; supports Auto, Light, and Dark popup themes with 3D glassmorphic squircle icons (`16px`, `48px`, `128px`).
+
+---
+
+## 🔒 Privacy & Offline First
+
+All settings and presets are stored locally via `chrome.storage`. The extension performs **zero** network requests, collects **zero** user data, and only injects into `facebook.com` pages.
+
+---
+
+## 🏗️ Technical Architecture
+
+- **Standard:** Chrome Extension Manifest V3 (`manifest.json`)
+- **Content Scripts:** `content.js` + `content.css` (DOM observers, Web Audio `GainNode`, PiP & Canvas screenshot capture)
+- **Popup UI:** `popup.html` + `popup.js` (tabbed Speed / Tools / Style controller)
+- **Permissions:** `storage` only
+
+---
+
+## 📚 Documentation & Blueprint
+
+Load unpacked in `chrome://extensions` (or `edge://extensions` / `brave://extensions`) with **Developer mode** enabled by selecting the repository root folder.
+
+---
+
+## 📦 Changelog & Releases
+
+Releases are available under GitHub [Releases](https://github.com/aajli-Abdallah/Fb-video-speed/releases):
+- [Fb-video-speed v3.1.0](https://github.com/aajli-Abdallah/Fb-video-speed/releases/tag/v3.1.0) &ndash; Auto-PiP on scroll, adjusted remaining time, modern tabbed UI with dark mode, 1s pill hover grace period, and new squircle icons.
+- [Fb-video-speed v3.0.2](https://github.com/aajli-Abdallah/Fb-video-speed/releases/tag/v3.0.2) &ndash; Stability and overlay refinements.
+- [Fb-video-speed v3.0.0](https://github.com/aajli-Abdallah/Fb-video-speed/releases/tag/v3.0.0) &ndash; Audio booster (300%), native PiP, PNG frame capture, and ±5s seek jumpers.
+
+---
+
+## 🗺️ Roadmap
+
+- [x] **v3.0.0 – v3.0.2:** Compact pill UI, audio booster, PiP, frame screenshot, ±5s seek.
+- [x] **v3.1.0:** Auto-PiP on scroll, adjusted remaining time, tabbed popup UI, dark mode, 1s hover grace period.
+- [ ] **Future:** Keyboard shortcut customization and per-channel speed memory.
+
+---
+
+## 👤 Author
+
+**AAJLI Abdallah**  
+- 📧 Email: [ingenieur.aajli@gmail.com](mailto:ingenieur.aajli@gmail.com)  
+- 🐙 GitHub: [@aajli-Abdallah](https://github.com/aajli-Abdallah)  
+- 🌐 Website: [aajli.com](https://aajli.com)  
+
+© 2026 AAJLI Abdallah. All rights reserved.

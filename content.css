@@ -1,4 +1,4 @@
-/* Facebook Video Speed Controller v2.0 Styling */
+/* Facebook Video Speed Controller v3.1.0 Styling */
 
 .fb-speed-overlay {
   position: fixed;
@@ -26,17 +26,29 @@
   font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
   font-size: 12px;
   line-height: 1;
-  border-radius: 20px;
-  background: rgba(18, 20, 24, 0.82);
-  backdrop-filter: blur(10px);
-  -webkit-backdrop-filter: blur(10px);
+  max-width: calc(100% - 20px);
+  border-radius: 999px;
+  background: rgba(15, 18, 25, 0.78);
+  backdrop-filter: blur(14px) saturate(140%);
+  -webkit-backdrop-filter: blur(14px) saturate(140%);
   border: 1px solid rgba(255, 255, 255, 0.14);
-  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.35);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.12),
+    0 8px 24px rgba(0, 0, 0, 0.42);
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
-  padding: 3px;
+  padding: 4px;
   gap: 3px;
-  transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+  transition:
+    background 0.2s ease,
+    box-shadow 0.2s ease,
+    border-radius 0.2s ease;
+}
+
+.fb-speed-panel:hover {
+  background: rgba(15, 18, 25, 0.88);
+  border-color: rgba(255, 255, 255, 0.22);
 }
 
 /* Positioning */
@@ -51,24 +63,24 @@
 }
 
 .fb-speed-panel.fb-pos-bottom-right {
-  bottom: 45px;
+  bottom: 48px;
   right: 10px;
 }
 
 .fb-speed-panel.fb-pos-bottom-left {
-  bottom: 45px;
+  bottom: 48px;
   left: 10px;
 }
 
 /* Buttons */
 .fb-speed-btn {
-  background: rgba(255, 255, 255, 0.1);
+  background: rgba(255, 255, 255, 0.09);
   color: #f0f2f5;
-  border: none;
-  border-radius: 14px;
+  border: 1px solid rgba(255, 255, 255, 0.06);
+  border-radius: 999px;
   font-size: 11.5px;
-  font-weight: 500;
-  padding: 5px 8px;
+  font-weight: 600;
+  padding: 0 8px;
   cursor: pointer;
   display: inline-flex;
   align-items: center;
@@ -76,11 +88,11 @@
   min-width: 24px;
   height: 24px;
   box-sizing: border-box;
-  transition: background 0.15s ease, transform 0.1s ease, color 0.15s ease;
+  transition: background 0.15s ease, transform 0.1s ease, color 0.15s ease, box-shadow 0.15s ease;
 }
 
 .fb-speed-btn:hover {
-  background: rgba(255, 255, 255, 0.24);
+  background: rgba(255, 255, 255, 0.22);
   color: #ffffff;
 }
 
@@ -89,10 +101,11 @@
 }
 
 .fb-speed-btn.fb-speed-active {
-  background: #1877f2;
+  background: linear-gradient(135deg, #2d88ff 0%, #1877f2 100%);
+  border-color: rgba(255, 255, 255, 0.22);
   color: #ffffff;
   font-weight: 700;
-  box-shadow: 0 0 10px rgba(24, 119, 242, 0.45);
+  box-shadow: 0 2px 10px rgba(24, 119, 242, 0.5);
 }
 
 /* Stepper buttons (- and +) */
@@ -108,35 +121,75 @@
 .fb-speed-divider {
   width: 1px;
   height: 14px;
-  background: rgba(255, 255, 255, 0.15);
-  margin: 0 1px;
+  background: rgba(255, 255, 255, 0.14);
+  margin: 0 2px;
+}
+
+/* Adjusted Time Remaining Badge */
+.fb-speed-time-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  font-size: 11px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  color: #9dc5ff;
+  padding: 0 6px;
+  height: 24px;
+  border-radius: 999px;
+  background: rgba(24, 119, 242, 0.16);
+  border: 1px solid rgba(69, 153, 255, 0.25);
+  white-space: nowrap;
+}
+
+.fb-speed-pill-time {
+  font-size: 11px;
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+  color: #a8c7fa;
+  padding-left: 5px;
+  border-left: 1px solid rgba(255, 255, 255, 0.18);
 }
 
 /* Compact Pill Mode */
 .fb-speed-panel.fb-speed-compact {
   padding: 3px 6px;
-  border-radius: 20px;
+  border-radius: 999px;
+}
+
+.fb-speed-panel.fb-speed-compact.fb-expanded {
+  padding: 4px;
+  border-radius: 16px;
 }
 
 .fb-speed-panel.fb-speed-compact .fb-speed-pill-badge {
   display: flex;
   align-items: center;
-  gap: 4px;
-  padding: 4px 6px;
+  gap: 5px;
+  padding: 3px 6px;
   cursor: pointer;
   color: #ffffff;
-  font-weight: 600;
+  font-weight: 700;
   font-size: 12px;
 }
 
 .fb-speed-panel.fb-speed-compact .fb-speed-pill-badge svg {
   width: 12px;
   height: 12px;
-  fill: #1877f2;
+  fill: #4599ff;
+  flex-shrink: 0;
 }
 
 .fb-speed-panel.fb-speed-compact .fb-speed-controls-tray {
   display: none;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 3px;
+}
+
+.fb-speed-controls-tray {
+  display: flex;
+  flex-wrap: wrap;
   align-items: center;
   gap: 3px;
 }
@@ -144,21 +197,33 @@
 /* When compact panel is expanded via hover or click, show tray */
 .fb-speed-panel.fb-speed-compact.fb-expanded .fb-speed-controls-tray {
   display: flex;
+  animation: fbTrayReveal 0.18s cubic-bezier(0.16, 1, 0.3, 1);
 }
 
 .fb-speed-panel.fb-speed-compact.fb-expanded .fb-speed-pill-badge {
   display: none;
 }
 
+@keyframes fbTrayReveal {
+  from {
+    opacity: 0;
+    transform: scale(0.96);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
 /* Utility Tool Buttons (PiP, Screenshot, Seek, Volume) */
 .fb-util-btn {
   background: rgba(255, 255, 255, 0.08);
   color: #e4e6eb;
-  border: none;
-  border-radius: 14px;
+  border: 1px solid rgba(255, 255, 255, 0.06);
+  border-radius: 999px;
   font-size: 11px;
   font-weight: 600;
-  padding: 4px 6px;
+  padding: 0 7px;
   cursor: pointer;
   display: inline-flex;
   align-items: center;
@@ -185,9 +250,9 @@
 }
 
 .fb-util-btn.fb-audio-active {
-  background: rgba(24, 119, 242, 0.25);
-  color: #4599ff;
-  border: 1px solid rgba(24, 119, 242, 0.4);
+  background: rgba(24, 119, 242, 0.28);
+  color: #6cb0ff;
+  border: 1px solid rgba(69, 153, 255, 0.45);
 }
 
 /* Mini Toast Notification */
@@ -195,26 +260,26 @@
   position: absolute;
   top: 40px;
   right: 0;
-  background: rgba(18, 20, 24, 0.92);
+  background: rgba(15, 18, 25, 0.92);
+  backdrop-filter: blur(10px);
   color: #fff;
   padding: 6px 12px;
-  border-radius: 16px;
+  border-radius: 999px;
   font-size: 11px;
   font-weight: 600;
   display: flex;
   align-items: center;
   gap: 6px;
-  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.4);
-  border: 1px solid rgba(255, 255, 255, 0.15);
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.45);
+  border: 1px solid rgba(255, 255, 255, 0.16);
   pointer-events: none;
   white-space: nowrap;
-  animation: fbFadeInOut 2.5s forwards;
+  animation: fbFadeInOut 2.4s forwards;
 }
 
 @keyframes fbFadeInOut {
   0% { opacity: 0; transform: translateY(-6px); }
-  15% { opacity: 1; transform: translateY(0); }
-  85% { opacity: 1; transform: translateY(0); }
+  14% { opacity: 1; transform: translateY(0); }
+  86% { opacity: 1; transform: translateY(0); }
   100% { opacity: 0; transform: translateY(-6px); }
 }
-
